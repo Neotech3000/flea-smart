@@ -52,6 +52,7 @@ pub(in crate::backend) fn provider_mimes(format: &str) -> &'static [&'static str
         "amf" => &["model/amf", "application/x-amf"],
         "gcode" => &["text/x.gcode", "text/x-gcode", "application/x-gcode"],
         "bgcode" => &["application/x-bgcode"],
+        "step" => &["model/step", "application/step"],
         _ => &[],
     }
 }
@@ -94,18 +95,33 @@ fn run_with(
     let Some(source) = source::Source::capture(&job.path, job.mtime) else {
         return Outcome::Failed;
     };
-    let input = &source.abs;
+    let (worker_kind, worker_input, worker_version) = if kind == "step" {
+        let Ok(step_meta) = source.abs.metadata() else { return Outcome::Failed; };
+        let Ok(stl_path) = crate::backend::model3dstep::ensure_stl(
+            &source.abs,
+            &step_meta,
+            None,
+            std::time::Instant::now() + Duration::from_secs(15),
+        ) else {
+            return Outcome::Failed;
+        };
+        let Ok(stl_meta) = stl_path.metadata() else { return Outcome::Failed; };
+        ("stl", stl_path, source::version(&stl_meta))
+    } else {
+        (kind, source.abs.clone(), source.version())
+    };
+    let input = &worker_input;
     let Some(temp) = thumbwrite::exclusive_temp(dir) else {
         return Outcome::Failed;
     };
     let inner = [
         exe.exact_text().into_owned(),
         "--3d-thumbnail-worker".into(),
-        kind.into(),
+        worker_kind.into(),
         input.exact_text().into_owned(),
         temp.exact_text().into_owned(),
         THUMB_SIZE.to_string(),
-        source.version(),
+        worker_version,
     ];
     let Some(full) = thumbbind::wrap_with(&inner, input, &temp, |inner, input, output| {
         sandbox::limit_files(sandbox::wrap_with(inner, input, output, Some(2), ADDRESS_SPACE), sandbox::THUMB_FILE_BYTES)

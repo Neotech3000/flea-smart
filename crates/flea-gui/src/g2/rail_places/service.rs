@@ -8,8 +8,12 @@ use gpui::{Context, SharedString};
 use std::io::Read;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
-use std::sync::Arc;
+use std::sync::{atomic::AtomicBool, Arc};
 use std::time::{Duration, Instant};
+
+#[path = "recent_service.rs"]
+mod recent_service;
+pub use recent_service::read_recent;
 
 /// The sentence a failure says, in the active language.
 pub fn say(catalog: &I18n, failure: &Failure) -> SharedString {
@@ -93,6 +97,11 @@ pub struct Places {
     pub history_reads: u64,
     /// The newest history read asked; an older answer that lands later is dropped.
     history_generation: u64,
+    /// The combined main-window Recent result; kept separate from opened-file history used by search and the picker.
+    pub recent_entries: Vec<Visit>,
+    pub recent_reads: u64,
+    recent_generation: u64,
+    recent_cancel: Option<Arc<AtomicBool>>,
     /// The last sentence for the status bar; none after a clean write.
     pub said: Option<SharedString>,
 }
@@ -109,6 +118,10 @@ impl Places {
             history: Vec::new(),
             history_reads: 0,
             history_generation: 0,
+            recent_entries: Vec::new(),
+            recent_reads: 0,
+            recent_generation: 0,
+            recent_cancel: None,
             said: None,
         }
     }

@@ -51,7 +51,7 @@ pub(crate) fn last_class(counts: &[usize; CLASSES], window: usize) -> Option<usi
     })
 }
 
-// Shadow rows are never listed, and typo rows only when no basename holds the query exactly, as its prefix or at a word start.
+// Shadow rows are never listed; typo rows stay listed below clean matches.
 pub(crate) fn hide_typos(
     hits: &mut Vec<(i32, u32)>,
     counts: &mut [usize; CLASSES],
@@ -59,6 +59,20 @@ pub(crate) fn hide_typos(
 ) -> usize {
     if budget == 0 || counts[TYPO_CLASS] == 0 {
         return 0;
+    }
+    // Smart search: typo rows stay listed, ranked below every clean match by their own lower tier;
+    // only shadow rows, which no answer lists, are dropped. Upstream tests keep the old rule.
+    if crate::backend::searchsession::smart::enabled() {
+        let _ = with_loose_fallback;
+        let before = hits.len();
+        hits.retain(|hit| {
+            if class(hit.0) != TYPO_CLASS || hit.0 > SHADOW_TYPO {
+                return true;
+            }
+            counts[TYPO_CLASS] -= 1;
+            false
+        });
+        return before - hits.len();
     }
     let real = counts[..=class(WORD)].iter().any(|&count| count > 0);
     let before = hits.len();

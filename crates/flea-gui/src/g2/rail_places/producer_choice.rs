@@ -118,9 +118,16 @@ impl Producer {
     }
 
     /// A navigation on this side withdraws every history asked for before it, still out or already queued.
-    pub fn cancel_recent(&mut self, side: usize) {
+    pub fn cancel_recent(&mut self, side: usize, cx: &mut gpui::Context<Self>) {
         self.ranks.0.borrow_mut()[side].withdrawn = self.request_id;
-        self.recent_pending.take_if(|ticket| ticket.side == side);
+        if self
+            .recent_pending
+            .take_if(|ticket| ticket.side == side)
+            .is_some()
+        {
+            self.places
+                .update(cx, |places, _| places.cancel_recent_scan());
+        }
     }
 
     /// Whether a history that came still waits for the next draw.

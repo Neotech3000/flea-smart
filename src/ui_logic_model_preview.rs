@@ -32,8 +32,8 @@ use scene::Scene;
 
 /// The files Quick Look and the preview column open in the 3D view, which a listing marks as models.
 pub fn is_model(name: &str) -> bool {
-    const MODELS: [&str; 10] = [
-        "stl", "3mf", "obj", "ply", "amf", "gcode", "gco", "bgcode", "glb", "gltf",
+    const MODELS: [&str; 12] = [
+        "stl", "3mf", "obj", "ply", "amf", "gcode", "gco", "bgcode", "glb", "gltf", "step", "stp",
     ];
     name.rsplit_once('.')
         .is_some_and(|(_, ext)| MODELS.iter().any(|model| ext.eq_ignore_ascii_case(model)))

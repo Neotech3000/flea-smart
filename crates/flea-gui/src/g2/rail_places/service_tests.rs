@@ -1,10 +1,14 @@
 // The places service against a marked scratch root: the history read and the Favorites writer, split from tests.rs.
-use super::service::{read_history, Places};
+use super::service::{read_history, read_recent, Places};
 use flea::i18n::{I18n, Paths};
 use flea::ui_logic_rail_places::favourites::Operation;
 use gpui::{AppContext, TestAppContext};
-use std::path::PathBuf;
 use std::sync::Arc;
+use std::{
+    fs::File,
+    path::PathBuf,
+    time::{Duration, UNIX_EPOCH},
+};
 
 fn english() -> I18n {
     I18n::load(Paths {
@@ -57,7 +61,10 @@ fn scratch(name: &str) -> Scratch {
             std::process::id()
         ));
         if std::fs::create_dir(&dir).is_ok() {
-            std::fs::write(dir.join(".flea-test-sandbox"), "g2-pl4\n").unwrap();
+            let marker = File::create(dir.join(".flea-test-sandbox")).unwrap();
+            marker
+                .set_times(std::fs::FileTimes::new().set_modified(UNIX_EPOCH))
+                .unwrap();
             return Scratch(dir);
         }
     }
@@ -76,6 +83,60 @@ fn history_reads_newest_first_and_a_missing_file_is_empty() {
     );
     assert!(read_history(dir.join("absent").to_str().unwrap()).is_empty());
     drop(dir);
+}
+
+#[test]
+fn recent_merges_opened_history_with_newest_home_files_without_duplicates() {
+    let home = scratch("merged-recent");
+    std::fs::create_dir_all(home.join(".local/share")).unwrap();
+    let history = home.join(".local/share/recently-used.xbel");
+    std::fs::write(
+        &history,
+        format!(
+            r#"<xbel><bookmark href="file://{}" visited="2026-08-01T00:00:00Z"/></xbel>"#,
+            home.join("opened.txt").to_string_lossy()
+        ),
+    )
+    .unwrap();
+    std::fs::write(home.join("opened.txt"), "opened").unwrap();
+    std::fs::write(home.join("new.txt"), "new").unwrap();
+    File::open(home.join("opened.txt"))
+        .unwrap()
+        .set_times(std::fs::FileTimes::new().set_modified(UNIX_EPOCH + Duration::from_secs(10)))
+        .unwrap();
+    File::open(home.join("new.txt"))
+        .unwrap()
+        .set_times(std::fs::FileTimes::new().set_modified(UNIX_EPOCH + Duration::from_secs(20)))
+        .unwrap();
+
+    let reads = read_recent(
+        history.to_str().unwrap(),
+        home.to_str().unwrap(),
+        &std::sync::atomic::AtomicBool::new(false),
+    );
+    let paths: Vec<_> = reads.iter().map(|visit| visit.path.as_str()).collect();
+    assert_eq!(
+        paths[0],
+        home.join("new.txt").to_str().unwrap(),
+        "modified files lead the combined Recent listing"
+    );
+    assert_eq!(
+        paths[1],
+        home.join("opened.txt").to_str().unwrap(),
+        "a file found by both sources remains in its modified-time position"
+    );
+    assert_eq!(reads[1].stamp, "2026-08-01T00:00:00Z");
+    assert!(paths.contains(&home.join("opened.txt").to_str().unwrap()));
+    assert!(paths.contains(&home.join("new.txt").to_str().unwrap()));
+    assert_eq!(
+        paths
+            .iter()
+            .filter(|path| **path == home.join("opened.txt").to_str().unwrap())
+            .count(),
+        1,
+        "history entries stay singular when the same file is also found by the walk"
+    );
+    drop(home);
 }
 
 #[gpui::test]

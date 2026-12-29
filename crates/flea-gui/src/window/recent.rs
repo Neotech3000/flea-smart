@@ -111,7 +111,7 @@ impl Shell {
     pub(crate) fn cancel_recent_ask(&mut self, side: usize, cx: &mut Context<Self>) {
         if let Some(join) = &self.rail {
             join.places
-                .update(cx, |producer, _| producer.cancel_recent(side));
+                .update(cx, |producer, pcx| producer.cancel_recent(side, pcx));
         }
     }
 

@@ -34,6 +34,9 @@
   `:`, `Ctrl+L` or one tap where a tap opens no folder. Under the pointer a copy mark one gap after
   the path copies the folder as Y does (`crates/flea-gui/src/path/chrome/address.rs`); in the toolbar's
   keyboard order it sits between Up and Search (`ORDER` in `crates/flea-gui/src/path/chrome.rs`).
+- `crates/flea-gui/src/g2/rail_places/recent_scan.rs` walks Home off the UI thread when Recent is
+  opened, retaining the 500 newest regular files by modified time and skipping hidden directories and symlinks;
+  `recent_service.rs` joins those paths to desktop open history and cancels a stale walk on navigation.
 - `thp.rs` the `prctl(PR_SET_THP_DISABLE)` declaration behind `disable()` and `enable()`.
 - `icdexclude.rs` filters known Vulkan drivers for absent hardware before `flea-gui` starts; see rule 5.
 - `icdmanifests.rs` supplies that filter's bounded manifest inventory and driver library classification.

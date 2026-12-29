@@ -74,9 +74,9 @@ fn recent_cancelled_ends_a_queued_history_on_its_own_side_only(cx: &mut gpui::Te
         producer.queue(Event::Recent(Vec::new()));
         producer.activate(0, cx);
         // Choosing Recent again asks for a new history without withdrawing one that already came.
-        producer.cancel_recent(0);
+        producer.cancel_recent(0, cx);
         assert!(producer.recent_pending.is_some(), "side 1 still waits");
-        producer.cancel_recent(1);
+        producer.cancel_recent(1, cx);
         assert!(producer.recent_pending.is_none());
         assert_eq!(delivered(producer), [(0, menu)]);
     });

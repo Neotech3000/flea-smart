@@ -154,6 +154,7 @@ pub mod model3d;
 mod model3dadmit;
 mod model3dcache;
 pub mod model3dreq;
+mod model3dstep;
 pub mod officepdf;
 pub mod ordering;
 pub mod owner;

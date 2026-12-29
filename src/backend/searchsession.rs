@@ -350,6 +350,9 @@ mod cache_tests;
 #[path = "searchanswer.rs"]
 mod answer;
 
+#[path = "searchsmart.rs"]
+pub(crate) mod smart;
+
 #[path = "searchrest.rs"]
 mod rest;
 pub(crate) use rest::Rest;

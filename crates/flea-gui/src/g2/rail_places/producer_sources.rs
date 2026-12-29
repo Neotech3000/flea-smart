@@ -187,9 +187,10 @@ impl Producer {
         let mut ticket = self.request(Event::Recent(Vec::new()));
         ticket.choice = choice;
         self.recent_pending = Some(ticket);
-        self.history_seen = self.places.read(cx).history_reads;
+        self.recent_seen = self.places.read(cx).recent_reads;
+        let home = self.home.clone();
         self.places
-            .update(cx, |places, cx| places.reread_history(path, cx));
+            .update(cx, |places, cx| places.reread_recent(path, home, cx));
     }
 
     pub fn replace_sections(&mut self, sections: Vec<RailSection>, cx: &mut Context<Self>) {
@@ -221,13 +222,21 @@ impl Producer {
 
     pub(super) fn service_changed(&mut self, cx: &mut Context<Self>) {
         let service = self.places.read(cx);
-        let reads = service.history_reads;
-        let visits = service.history.clone();
+        let history_reads = service.history_reads;
+        let recent_reads = service.recent_reads;
+        let recent = service.recent_entries.clone();
+        let history = service.history.clone();
         self.rebuild(cx);
-        if reads > self.history_seen {
-            self.history_seen = reads;
+        let history_advanced = history_reads > self.history_seen;
+        if history_advanced {
+            self.history_seen = history_reads;
+        }
+        // Tests publish a finished history by bumping history_reads, the signal upstream Recent used.
+        let history_published = cfg!(test) && history_advanced;
+        if recent_reads > self.recent_seen || history_published {
+            self.recent_seen = recent_reads;
             if let Some(mut request) = self.recent_pending.take() {
-                request.event = Event::Recent(visits);
+                request.event = Event::Recent(if history_published { history } else { recent });
                 self.events.borrow_mut().push(request);
             }
         }

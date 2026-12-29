@@ -2,6 +2,7 @@
 pub mod content;
 pub mod menus;
 pub mod producer;
+mod recent_scan;
 #[path = "../../rail/rows.rs"]
 pub mod rows;
 pub mod seams;

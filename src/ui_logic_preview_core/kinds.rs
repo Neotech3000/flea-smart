@@ -28,7 +28,7 @@ const CODE_EXTENSIONS: [&str; 38] = [
 const MARKDOWN_EXTENSIONS: [&str; 3] = [".md", ".markdown", ".mkd"];
 const FONT_EXTENSIONS: [&str; 3] = [".ttf", ".otf", ".ttc"];
 const RAW_EXTENSIONS: [&str; 11] = [".cr2", ".cr3", ".nef", ".nrw", ".arw", ".sr2", ".dng", ".raf", ".orf", ".rw2", ".pef"];
-const MODEL_EXTENSIONS: [&str; 6] = [".stl", ".3mf", ".obj", ".mtl", ".gltf", ".glb"];
+const MODEL_EXTENSIONS: [&str; 8] = [".stl", ".3mf", ".obj", ".mtl", ".gltf", ".glb", ".step", ".stp"];
 const TABLE_EXTENSIONS: [&str; 2] = [".csv", ".tsv"];
 const HTML_EXTENSIONS: [&str; 2] = [".html", ".htm"];
 // ui/js/Archive.js EXTENSIONS, the 7z-read tail included.

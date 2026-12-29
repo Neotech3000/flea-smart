@@ -208,15 +208,20 @@ fn ensure_until(
             .mode(0o600)
             .open(&temp)
             .map_err(|e| e.to_string())?;
+        let worker_input = if format == "step" {
+            super::model3dstep::ensure_stl(&input, &meta, Some(ticket), deadline)?
+        } else {
+            input.clone()
+        };
         let mut inner = vec![
             exe.exact_text().into_owned(),
             "--backend".into(),
             "--3d-worker".into(),
             format.into(),
             "--".into(),
-            input.exact_text().into_owned(),
+            worker_input.exact_text().into_owned(),
         ];
-        let mut ro_binds: Vec<&Path> = vec![&input, &exe];
+        let mut ro_binds: Vec<&Path> = vec![&worker_input, &exe];
         match &sidecar_probe {
             worker::SidecarProbe::Ready {
                 path: bin_path, id, ..

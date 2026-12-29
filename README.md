@@ -42,6 +42,7 @@ curl -fsSL https://raw.githubusercontent.com/thisisgm/flea/main/packaging/instal
 - **Four views.** List, columns, grid, and dual pane, with tabs and natural sorting.
 - **Quick Look.** `Space` previews images, PDFs, text, media, archives, and 3D models (STL, OBJ, 3MF, glTF, GLB).
 - **File operations.** Copy, move, rename, bulk rename, and trash with undo; compress and extract archives.
+- **Recent files.** Recent combines desktop open history with the 500 newest modified files under Home; hidden directories and symlinks are skipped.
 - **Tags and search.** Seven theme-colored tags, searchable with `tag:red`, and ranked filename and content search as you type.
 - **Network and sharing.** SMB, SFTP, FTPS, WebDAV, NFS, Dropbox, Google Drive (plugin), Taildrop, AirDrop, and LocalSend.
 - **Devices and disk images.** USB and encrypted drives, phones, and cameras in the sidebar; flash and byte-verify ISO or IMG files to USB.

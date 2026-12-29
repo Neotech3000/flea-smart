@@ -73,7 +73,7 @@ impl Session {
         } else {
             candidates.len()
         };
-        let (mut hits, typos) = if let Some(walk_hits) = walk_hits {
+        let (mut hits, mut typos) = if let Some(walk_hits) = walk_hits {
             walk_hits
         } else if exact.as_ref().is_some_and(|prefix| !prefix.typos) {
             (
@@ -141,6 +141,17 @@ impl Session {
         #[cfg(test)]
         {
             self.counters.rows_scored = scored;
+        }
+        // Smart search adds accent, separator, per-word typo and relaxed matches the base matcher missed.
+        if crate::backend::searchsession::smart::enabled()
+            && terms.tags.is_empty()
+            && !terms.text.trim().is_empty()
+        {
+            let extra = self.smart_extras(&terms.text, &index, &hits);
+            if !extra.is_empty() {
+                hits.extend(extra);
+                typos = true;
+            }
         }
         // Every match stays addressable for narrowing, whatever the window holds; a strict answer leaves out the typo rows it skipped.
         let (all, mut hits, below, hidden) = if fuzzy.defer {
@@ -223,6 +234,10 @@ impl Session {
         let raw_before = index.reconstructed.load(Ordering::Relaxed);
         #[cfg(test)]
         let phase_started = Instant::now();
+        if crate::backend::searchsession::smart::enabled() && !terms.text.trim().is_empty() {
+            let scaled = hits.len() > 1 && priors.is_some_and(|priors| !priors.is_empty());
+            crate::backend::searchsession::smart::recency(&self.scope, &index, &mut hits, scaled);
+        }
         let order = searchindex::RankOrder::new(&index, &hits, terms.text.contains('/'));
         let cmp = |a: &(i32, u32), b: &(i32, u32)| {
             #[cfg(test)]

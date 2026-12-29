@@ -66,6 +66,7 @@ pub fn supported(name: &str) -> Option<&'static str> {
         "bgcode" => Some("bgcode"),
         "glb" => Some("glb"),
         "gltf" => Some("gltf"),
+        "step" | "stp" => Some("step"),
         _ => None,
     }
 }
@@ -134,7 +135,7 @@ fn parse_inner(
         return Err("3D input exceeds its bound".into());
     }
     match format {
-        "stl" => mesh::stl(bytes, &mut model)?,
+        "stl" | "step" => mesh::stl(bytes, &mut model)?,
         "obj" => mesh::obj(bytes, &mut model)?,
         "ply" => ply::parse(bytes, &mut model)?,
         "off" => off::parse(bytes, &mut model)?,
