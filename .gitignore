@@ -20,3 +20,17 @@ Thumbs.db
 docs/baseline-*.md
 .superpowers/
 .flea-local/
+
+# Local secrets, credentials, and scratch logs. Apple CA certs under
+# crates/flea-airdrop/data/certs/*.pem stay tracked on purpose.
+.env
+.env.*
+!.env.example
+id_rsa
+id_ed25519
+id_ecdsa
+*.p12
+*.pfx
+credentials.json
+*.log
+
