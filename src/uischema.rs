@@ -57,7 +57,7 @@ pub const DEFAULTS: &str = r#"{
     "screenshots": true, "recordings": true, "recent": 3
   },
   "preview": {
-    "column": true, "list": false, "grid": false, "loadOn": "automatic",
+    "column": true, "list": true, "grid": true, "loadOn": "automatic",
     "listWidth": 0,
     "thumbnails": "media", "thumbSize": "medium",
     "thumbNetwork": false, "thumbPhone": false, "thumbUsb": true,
@@ -362,17 +362,17 @@ mod rules_tests;
 fn split_preview_defaults_and_validates_its_shared_width() {
     let defaults = defaults();
     let preview = defaults.get("preview").unwrap();
-    assert_eq!(preview.get("list").and_then(Json::as_bool), Some(false));
+    assert_eq!(preview.get("list").and_then(Json::as_bool), Some(true));
     assert_eq!(preview.get("listWidth").and_then(Json::as_f64), Some(0.));
 
-    assert_eq!(preview.get("grid").and_then(Json::as_bool), Some(false));
+    assert_eq!(preview.get("grid").and_then(Json::as_bool), Some(true));
 
     let patch =
-        crate::jsondoc::parse(r#"{"preview":{"grid":true,"listWidth":100,"width":42}}"#).unwrap();
+        crate::jsondoc::parse(r#"{"preview":{"grid":false,"listWidth":100,"width":42}}"#).unwrap();
     let updated = crate::uistate::patched(&defaults, &patch).unwrap();
     let preview = updated.get("preview").unwrap();
-    assert_eq!(preview.get("list").and_then(Json::as_bool), Some(false));
-    assert_eq!(preview.get("grid").and_then(Json::as_bool), Some(true));
+    assert_eq!(preview.get("list").and_then(Json::as_bool), Some(true));
+    assert_eq!(preview.get("grid").and_then(Json::as_bool), Some(false));
     assert_eq!(preview.get("listWidth").and_then(Json::as_f64), Some(100.));
     assert_eq!(preview.get("width").and_then(Json::as_f64), Some(42.));
     assert_eq!(
@@ -389,4 +389,37 @@ fn split_preview_defaults_and_validates_its_shared_width() {
             "{value}"
         );
     }
+}
+
+#[test]
+fn list_and_grid_preview_open_unless_a_saved_choice_turns_them_off() {
+    let fresh = crate::uistate::from_file("{}");
+    let preview = fresh.get("preview").unwrap();
+    assert_eq!(preview.get("list").and_then(Json::as_bool), Some(true));
+    assert_eq!(preview.get("grid").and_then(Json::as_bool), Some(true));
+    assert_eq!(preview.get("column").and_then(Json::as_bool), Some(true));
+
+    let saved_off =
+        crate::uistate::from_file(r#"{"preview":{"list":false,"grid":false,"column":false}}"#);
+    let preview = saved_off.get("preview").unwrap();
+    assert_eq!(preview.get("list").and_then(Json::as_bool), Some(false));
+    assert_eq!(preview.get("grid").and_then(Json::as_bool), Some(false));
+    assert_eq!(preview.get("column").and_then(Json::as_bool), Some(false));
+
+    let closed = crate::uistate::patched(
+        &fresh,
+        &crate::jsondoc::parse(r#"{"preview":{"list":false}}"#).unwrap(),
+    )
+    .unwrap();
+    let preview = closed.get("preview").unwrap();
+    assert_eq!(preview.get("list").and_then(Json::as_bool), Some(false));
+    assert_eq!(preview.get("grid").and_then(Json::as_bool), Some(true));
+    let reread = crate::uistate::from_file(&crate::jsondoc::render(&closed));
+    assert_eq!(
+        reread
+            .get("preview")
+            .and_then(|preview| preview.get("list"))
+            .and_then(Json::as_bool),
+        Some(false)
+    );
 }

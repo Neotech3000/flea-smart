@@ -72,6 +72,8 @@ check "a read answers the shipped menu.hidden" "1" "$(echo "$out" | grep -c '"co
 check "a read ships Open folders while dragging off" "1" "$(echo "$out" | grep -c '"openFoldersWhileDragging": false')"
 check "a read ships Open folders in place on" "1" "$(echo "$out" | grep -c '"outline": true')"
 check "a read ships Extract archives when opened on" "1" "$(echo "$out" | grep -c '"extractOnOpen": true')"
+check "a read ships the List preview pane on" "1" "$(echo "$out" | grep -c '"list": true')"
+check "a read ships the Grid preview pane on" "1" "$(echo "$out" | grep -c '"grid": true')"
 # 0401-settings-view-c (design-hig/CHANGES.md:3135) approves these three additive defaults.
 check "a read ships tabsAsIcons off" "1" "$(echo "$out" | grep -c '"tabsAsIcons": false')"
 check "a read ships emptyFolderOmi off" "1" "$(echo "$out" | grep -c '"emptyFolderOmi": false')"
@@ -117,6 +119,16 @@ JSONEOF
 }
 check "the window's own column fallback is the shipped one" "$(json_list columns)" "$(qml_list defaultColumns)"
 check "and its menu.hidden fallback is too" "$(json_list hidden)" "$(qml_list defaultMenuHidden)"
+
+# Closing List or Grid preview is a saved choice: a later read keeps it off.
+fresh
+out=$(flea_ui '{"preview":{"list":false,"grid":false}}' 2>&1); rc=$?
+check "a preview-off patch exits 0" "0" "$rc"
+check "a saved List preview off stays off" "1" "$(echo "$out" | grep -c '"list": false')"
+check "a saved Grid preview off stays off" "1" "$(echo "$out" | grep -c '"grid": false')"
+out=$(flea_ui 2>&1); rc=$?
+check "a later read still reports List preview off" "1" "$(echo "$out" | grep -c '"list": false')"
+check "a later read still reports Grid preview off" "1" "$(echo "$out" | grep -c '"grid": false')"
 
 # A patch is the write, and it prints what it stored so a caller needs no second read.
 out=$(flea_ui '{"view":"grid","places":{"sidebarWidth":240}}' 2>&1); rc=$?

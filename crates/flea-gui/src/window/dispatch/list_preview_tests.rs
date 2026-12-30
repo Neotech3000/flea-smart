@@ -73,31 +73,27 @@ fn toolbar(shell: &Entity<Shell>, cx: &mut VisualTestContext) {
 }
 
 #[gpui::test]
-fn list_preview_opt_in_through_key_and_toolbar_tracks_the_active_view(cx: &mut TestAppContext) {
+fn list_preview_defaults_open_and_toggles_with_key_and_toolbar(cx: &mut TestAppContext) {
     let (shell, cx) = open(cx, r#""view":"list","preview":{"column":false}"#);
     land(&shell, cx, "/files", vec![row("photos", true)], 1);
-    assert_eq!(enabled(&shell, cx), (false, false));
+    assert_eq!(enabled(&shell, cx), (true, false));
     let initial = geometry(&shell, cx);
-    assert!(initial.list_preview.is_none());
-    assert_eq!(
-        initial.panes[0].width,
-        initial.status.width - initial.panes[0].x
-    );
-    assert!(shell.read_with(cx, |shell, _| shell.selection_preview(0).is_none()));
-    assert!(!sent().iter().any(|line| line.contains(r#""c":"meta""#)));
+    assert!(initial.list_preview.is_some());
+    assert!(shell.read_with(cx, |shell, _| shell.selection_preview(0).is_some()));
+    assert!(read(&shell, cx, "cohesionControls", &[]).contains("Preview pane"));
+    assert!(cx.debug_bounds("list-preview-folder").is_some());
 
     cx.simulate_keystrokes("alt-p");
     draw(cx);
+    assert_eq!(enabled(&shell, cx), (false, false));
+    assert!(geometry(&shell, cx).list_preview.is_none());
+    toolbar(&shell, cx);
     assert_eq!(enabled(&shell, cx), (true, false));
-    assert!(read(&shell, cx, "cohesionControls", &[]).contains("Preview pane"));
-    assert!(cx.debug_bounds("list-preview-folder").is_some());
     toolbar(&shell, cx);
     assert_eq!(enabled(&shell, cx), (false, false));
-    toolbar(&shell, cx);
-    assert_eq!(enabled(&shell, cx), (true, false));
     cx.simulate_keystrokes("alt-p");
     draw(cx);
-    assert_eq!(enabled(&shell, cx), (false, false));
+    assert_eq!(enabled(&shell, cx), (true, false));
 
     shell.update(cx, |shell, cx| {
         shell.view = View::Columns;
@@ -106,14 +102,14 @@ fn list_preview_opt_in_through_key_and_toolbar_tracks_the_active_view(cx: &mut T
     draw(cx);
     cx.simulate_keystrokes("alt-p");
     draw(cx);
-    assert_eq!(enabled(&shell, cx), (false, true));
+    assert_eq!(enabled(&shell, cx), (true, true));
     toolbar(&shell, cx);
-    assert_eq!(enabled(&shell, cx), (false, false));
+    assert_eq!(enabled(&shell, cx), (true, false));
     toolbar(&shell, cx);
-    assert_eq!(enabled(&shell, cx), (false, true));
+    assert_eq!(enabled(&shell, cx), (true, true));
     cx.simulate_keystrokes("alt-p");
     draw(cx);
-    assert_eq!(enabled(&shell, cx), (false, false));
+    assert_eq!(enabled(&shell, cx), (true, false));
 
     shell.update(cx, |shell, cx| {
         shell.view = View::Dual;
@@ -121,7 +117,7 @@ fn list_preview_opt_in_through_key_and_toolbar_tracks_the_active_view(cx: &mut T
     });
     draw(cx);
     cx.simulate_keystrokes("alt-p");
-    assert_eq!(enabled(&shell, cx), (false, false));
+    assert_eq!(enabled(&shell, cx), (true, false));
     assert!(read(&shell, cx, "chromeButtonCentre", &["eye"]).is_empty());
 }
 

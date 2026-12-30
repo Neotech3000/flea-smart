@@ -185,7 +185,10 @@ fn scroll(cx: &mut VisualTestContext) {
 fn hidden_list_preview_skips_work_and_resubscribes_after_collapse_and_in_columns(
     cx: &mut TestAppContext,
 ) {
-    let (shell, cx) = open(cx, r#""view":"list","preview":{"column":true}"#);
+    let (shell, cx) = open(
+        cx,
+        r#""view":"list","preview":{"list":false,"column":true}"#,
+    );
     cx.enable_frame_feedback();
     cx.update(|window, _| window.activate_window());
     let first = shell.read_with(cx, |shell, _| {

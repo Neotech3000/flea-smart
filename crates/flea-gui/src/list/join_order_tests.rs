@@ -29,7 +29,7 @@ fn a_new_order_redraws_the_header_and_every_row_without_a_restart() {
     apply(
         &mut cx,
         handle,
-        r#"{"columns":["name","mode","size","date","kind"]}"#,
+        r#"{"columns":["name","mode","size","date","kind"],"preview":{"list":false}}"#,
     );
     let set = |cx: &mut TestAppContext| ask(cx, handle, "columnSet", &["0"]);
     assert_eq!(

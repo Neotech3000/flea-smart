@@ -25,7 +25,6 @@ fn mounted(
     let (shell, cx) = open(cx, "/files");
     if view != View::Columns {
         cx.update(|window, cx| shell.update(cx, |shell, cx| shell.set_view(view, window, cx)));
-        cx.simulate_keystrokes("alt-p");
     }
     land(&shell, cx, "/files", rows, 1);
     let asks = local(&shell, cx, "/files");

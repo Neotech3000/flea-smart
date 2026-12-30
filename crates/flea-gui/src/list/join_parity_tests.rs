@@ -9,8 +9,10 @@ use crate::{
 fn every_column(cx: &mut gpui::TestAppContext, handle: gpui::WindowHandle<crate::state::Shell>) {
     handle
         .update(cx, |shell, _, _| {
-            let patch = flea::jsondoc::parse(r#"{"columns":["name","mode","size","date","kind"]}"#)
-                .unwrap();
+            let patch = flea::jsondoc::parse(
+                r#"{"columns":["name","mode","size","date","kind"],"preview":{"list":false}}"#,
+            )
+            .unwrap();
             shell.launch.settings.data =
                 flea::uistate::patched(&shell.launch.settings.data, &patch).unwrap();
         })

@@ -5,6 +5,8 @@ are archived on [GitHub Releases](https://github.com/thisisgm/flea/releases).
 
 ## [Unreleased]
 
+- Open the side preview pane by default in List and Grid views, matching Columns. `Alt+P` and the toolbar still toggle it, and a saved off choice stays off.
+
 ## [0.6.1] - 2026-12-24
 
 - Shorten the Sinhala `Swap panes` shortcut label so the Keyboard Shortcuts sheet stays within its column width budget with newer Noto Sans Sinhala font metrics (`noto-fonts` 2026.12) (#869).
