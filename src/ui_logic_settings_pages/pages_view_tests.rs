@@ -11,7 +11,7 @@ fn view(text: &str) -> Vec<Row> {
 #[test]
 fn preview_rows_follow_each_view_independently() {
     let keys = ["preview.column", "preview.list", "preview.grid"];
-    let defaults = parse("{}").unwrap();
+    let defaults = crate::uistate::from_file("{}");
     let rows = preview_rows(&State::new(&defaults));
     assert_eq!(
         rows[1..4]
@@ -20,15 +20,20 @@ fn preview_rows_follow_each_view_independently() {
             .collect::<Vec<_>>(),
         keys
     );
-    assert_eq!([rows[1].on, rows[2].on, rows[3].on], [true, false, false]);
+    assert_eq!([rows[1].on, rows[2].on, rows[3].on], [true, true, true]);
     assert_eq!(say(&rows[3].label), "Show the preview pane in Grid view");
+
+    let saved_off =
+        crate::uistate::from_file(r#"{"preview":{"column":false,"list":false,"grid":false}}"#);
+    let rows = preview_rows(&State::new(&saved_off));
+    assert_eq!([rows[1].on, rows[2].on, rows[3].on], [false, false, false]);
 
     for (view, bits) in [
         ("list", [false, true, false]),
         ("grid", [false, false, true]),
     ] {
         let data = parse(&format!(
-            r#"{{"preview":{{"column":false,"{view}":true}}}}"#
+            r#"{{"preview":{{"column":false,"list":false,"grid":false,"{view}":true}}}}"#
         ))
         .unwrap();
         let rows = preview_rows(&State::new(&data));
@@ -145,7 +150,10 @@ fn issue_434_row_wrap_survives_state_round_trip_and_requires_a_boolean() {
     let patch = parse(r#"{"gridWrapRows":true}"#).unwrap();
     let updated = crate::uistate::patched(&fresh, &patch).unwrap();
     let loaded = crate::uistate::from_file(&crate::jsondoc::render(&updated));
-    assert_eq!(say(&row(&view_rows(&State::new(&loaded)), "wrapCursor").value), "Grid rows");
+    assert_eq!(
+        say(&row(&view_rows(&State::new(&loaded)), "wrapCursor").value),
+        "Grid rows"
+    );
     assert_eq!(
         loaded.get("wrapAtEnds").and_then(Json::as_bool),
         Some(false)

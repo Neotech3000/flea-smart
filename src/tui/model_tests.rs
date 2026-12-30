@@ -161,6 +161,22 @@
         assert!(!enabled(&model, "open"));
     }
     #[test]
+    fn preview_pane_opens_unless_the_saved_column_choice_is_off() {
+        let fresh = Model::new(PathBuf::from("/listing"), &crate::uistate::from_file("{}"));
+        assert!(
+            fresh.preview_visible,
+            "a first TUI launch shows the preview pane"
+        );
+        let saved_off = Model::new(
+            PathBuf::from("/listing"),
+            &crate::uistate::from_file(r#"{"preview":{"column":false}}"#),
+        );
+        assert!(
+            !saved_off.preview_visible,
+            "a saved closed preview pane stays closed"
+        );
+    }
+    #[test]
     fn a_transfer_that_partly_fails_keeps_its_failure_as_an_error() {
         let (mut wire, reader) = crate::tui::wire::echo_wire();
         let mut model = Model::new(PathBuf::from("/listing"), &Json::Null);

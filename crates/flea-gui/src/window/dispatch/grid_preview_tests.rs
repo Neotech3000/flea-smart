@@ -26,30 +26,30 @@ fn columns(shell: &Entity<Shell>, cx: &VisualTestContext) -> usize {
 fn grid_preview_key_and_toolbar_persist_only_the_active_views_flag(cx: &mut TestAppContext) {
     let (shell, cx) = open(cx, r#""view":"grid","preview":{"column":false}"#);
     land(&shell, cx, "/files", vec![folder("photos")], 1);
-    assert_eq!(setting(&shell, cx, "grid"), Json::Bool(false));
-    assert_eq!(enabled(&shell, cx), (false, false));
-    assert!(geometry(&shell, cx).list_preview.is_none());
+    assert_eq!(setting(&shell, cx, "grid"), Json::Bool(true));
+    assert_eq!(enabled(&shell, cx), (true, false));
+    assert!(geometry(&shell, cx).list_preview.is_some());
     assert!(!read(&shell, cx, "chromeButtonCentre", &["eye"]).is_empty());
+    assert!(cx.debug_bounds("list-preview-folder").is_some());
 
     cx.simulate_keystrokes("alt-p");
     draw(cx);
-    assert!(geometry(&shell, cx).list_preview.is_some());
-    assert!(cx.debug_bounds("list-preview-folder").is_some());
-    assert_eq!(setting(&shell, cx, "grid"), Json::Bool(true));
-    assert_eq!(enabled(&shell, cx), (false, false));
-
-    switch(&shell, cx, View::List);
-    assert!(geometry(&shell, cx).list_preview.is_none());
-    toolbar(&shell, cx);
-    assert!(geometry(&shell, cx).list_preview.is_some());
-    switch(&shell, cx, View::Grid);
-    assert!(geometry(&shell, cx).list_preview.is_some());
-    toolbar(&shell, cx);
     assert!(geometry(&shell, cx).list_preview.is_none());
     assert_eq!(setting(&shell, cx, "grid"), Json::Bool(false));
     assert_eq!(enabled(&shell, cx), (true, false));
+
+    switch(&shell, cx, View::List);
+    assert!(geometry(&shell, cx).list_preview.is_some());
+    toolbar(&shell, cx);
+    assert!(geometry(&shell, cx).list_preview.is_none());
+    switch(&shell, cx, View::Grid);
+    assert!(geometry(&shell, cx).list_preview.is_none());
     toolbar(&shell, cx);
     assert!(geometry(&shell, cx).list_preview.is_some());
+    assert_eq!(setting(&shell, cx, "grid"), Json::Bool(true));
+    assert_eq!(enabled(&shell, cx), (false, false));
+    toolbar(&shell, cx);
+    assert!(geometry(&shell, cx).list_preview.is_none());
 
     switch(&shell, cx, View::Columns);
     assert!(geometry(&shell, cx).list_preview.is_none());
@@ -57,7 +57,7 @@ fn grid_preview_key_and_toolbar_persist_only_the_active_views_flag(cx: &mut Test
         shell.selection_preview(0).unwrap().read(cx).visible
     }));
     toolbar(&shell, cx);
-    assert_eq!(enabled(&shell, cx), (true, true));
+    assert_eq!(enabled(&shell, cx), (false, true));
 
     cx.update(|window, cx| shell.update(cx, |shell, cx| shell.set_view(View::Dual, window, cx)));
     let right = shell.read_with(cx, |shell, _| shell.launch.paths[1].clone());
@@ -66,16 +66,48 @@ fn grid_preview_key_and_toolbar_persist_only_the_active_views_flag(cx: &mut Test
     assert!(geometry(&shell, cx).list_preview.is_none());
     assert!(read(&shell, cx, "chromeButtonCentre", &["eye"]).is_empty());
     cx.simulate_keystrokes("alt-p");
-    assert_eq!(enabled(&shell, cx), (true, true));
-    assert_eq!(setting(&shell, cx, "grid"), Json::Bool(true));
+    assert_eq!(enabled(&shell, cx), (false, true));
+    assert_eq!(setting(&shell, cx, "grid"), Json::Bool(false));
     switch(&shell, cx, View::Grid);
+    assert!(geometry(&shell, cx).list_preview.is_none());
+}
+
+#[gpui::test]
+fn grid_preview_stays_closed_when_the_saved_choice_is_off(cx: &mut TestAppContext) {
+    let (shell, cx) = open(
+        cx,
+        r#""view":"grid","preview":{"grid":false,"column":false}"#,
+    );
+    land(&shell, cx, "/files", vec![folder("photos")], 1);
+    assert_eq!(setting(&shell, cx, "grid"), Json::Bool(false));
+    assert!(geometry(&shell, cx).list_preview.is_none());
+    cx.simulate_keystrokes("alt-p");
+    draw(cx);
+    assert_eq!(setting(&shell, cx, "grid"), Json::Bool(true));
     assert!(geometry(&shell, cx).list_preview.is_some());
-    assert!(cx.debug_bounds("list-preview-folder").is_some());
+}
+
+#[gpui::test]
+fn list_preview_stays_closed_when_the_saved_choice_is_off(cx: &mut TestAppContext) {
+    let (shell, cx) = open(
+        cx,
+        r#""view":"list","preview":{"list":false,"column":false}"#,
+    );
+    land(&shell, cx, "/files", vec![folder("photos")], 1);
+    assert_eq!(enabled(&shell, cx), (false, false));
+    assert!(geometry(&shell, cx).list_preview.is_none());
+    cx.simulate_keystrokes("alt-p");
+    draw(cx);
+    assert_eq!(enabled(&shell, cx), (true, false));
+    assert!(geometry(&shell, cx).list_preview.is_some());
 }
 
 #[gpui::test]
 fn grid_preview_reflows_columns_and_shares_width_reset_and_cancel(cx: &mut TestAppContext) {
-    let (shell, cx) = open(cx, r#""view":"grid","preview":{"list":true,"width":44}"#);
+    let (shell, cx) = open(
+        cx,
+        r#""view":"grid","preview":{"list":true,"grid":false,"width":44}"#,
+    );
     land(
         &shell,
         cx,

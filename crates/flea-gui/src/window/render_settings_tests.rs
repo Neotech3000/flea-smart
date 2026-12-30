@@ -21,7 +21,7 @@ const CHANGES: [&str; 8] = [
     r#"{"density":"tight"}"#,
     r#"{"preview":{"thumbSize":"large"}}"#,
     r#"{"preview":{"thumbnails":"off"}}"#,
-    r#"{"preview":{"list":true}}"#,
+    r#"{"preview":{"list":false}}"#,
 ];
 
 fn patched(data: &Json, patch: &str) -> Json {

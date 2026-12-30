@@ -62,7 +62,7 @@ pub(super) fn root() -> Root {
 // The issue's columns and widths, plus keys no column code reads, which must survive every step.
 pub(super) fn document(text_size: &str) -> String {
     format!(
-        r#"{{"view":"list","columns":["name","size","date","kind"],"columnWidths":{{"size":480,"kind":295,"date":480,"mode":480}},"places":{{"rail":"shown","sidebarWidth":192,"showRecent":true}},"keyHints":true,"startFolder":"/keep/me","wrapAtEnds":true,"display":{{"textSize":{text_size},"hyprlandIcons":true}}}}"#
+        r#"{{"view":"list","columns":["name","size","date","kind"],"columnWidths":{{"size":480,"kind":295,"date":480,"mode":480}},"preview":{{"list":false}},"places":{{"rail":"shown","sidebarWidth":192,"showRecent":true}},"keyHints":true,"startFolder":"/keep/me","wrapAtEnds":true,"display":{{"textSize":{text_size},"hyprlandIcons":true}}}}"#
     )
 }
 
